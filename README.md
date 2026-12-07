@@ -1,29 +1,23 @@
 # Halyk Agentic Challenge
 
-**Read the covenants. Compute the ratios. Show the limits.**
+**Extract loan covenants from banking documents. Calculate the result in Python.**
+
+[**Run the offline demo**](#quick-start) · [**See how it works**](#how-it-works) · [**Read the competition postmortem**](docs/results-and-design.md)
+
+> **Synthetic demo:** Capital expenditure was **$1.25 million** against a **$1 million** limit. Python returns `BREACH` and identifies `TXN-DEMO-1` as evidence. The demo needs no API key or competition data. It tests the calculation, not whether a model read the document correctly.
 
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue.svg)](pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-A banking-document competition implementation that turns loan covenants and a transaction ledger into calculated compliance answers. Models extract clause definitions and adjustments; Python computes amounts and ratios.
-
 ### What goes in, what comes out
 
 - **Input:** a document pack, a transaction ledger, and a submission template.
-- **Output:** `submission.json` with `COMPLIANT` / `BREACH`, a calculated amount or ratio, and an evidence transaction ID where the implementation identifies one.
-- **Review:** saved metric specifications and adjustments show what was extracted. A populated answer is not proof that the extraction was correct.
-
-### Try one calculation without a model
-
-The [offline demo](#quick-start) checks a synthetic capital-expenditure covenant: $1.25 million spent against a $1 million limit returns `BREACH`, with `TXN-DEMO-1` as evidence. No API key or competition documents are needed. This tests the calculation layer, not document extraction.
+- **Output:** `submission.json` with `COMPLIANT` / `BREACH`, a calculated amount or ratio, and an evidence transaction ID when the pipeline can identify one.
+- **Review:** inspect the extracted clause definitions and adjustments separately from the Python calculation. Correct arithmetic does not prove correct extraction.
 
 ### What the results show
 
-**Repository-reported competition result:** 0.6139 on the hidden pack, placing 83rd of 160, versus 0.9389 on the open pack. The [failure analysis](docs/results-and-design.md) explains how document-parsing rules fitted to the open pack missed unseen formats. These results do not establish production accuracy.
-
-This is a competition implementation, not a general solver benchmark. Outputs need human review against the source documents.
-
-[Run the demo](#quick-start) · [Pipeline](#how-it-works) · [Results and limitations](#results-and-limitations) · [Code and tests](#code-and-tests)
+**Repository-reported competition result:** 0.9389 on the open pack, but 0.6139 on the hidden pack (83rd of 160). The [failure analysis](docs/results-and-design.md) explains where rules fitted to the open documents missed unseen formats. This is a competition case study, not a production benchmark or a substitute for human review.
 
 ## Quick start
 
