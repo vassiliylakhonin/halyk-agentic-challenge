@@ -294,3 +294,15 @@ def test_supplement_output_is_validated():
     bad = {"reclass": [{"amount": -100.0, "to": "vibes"}]}
     with pytest.raises(SchemaError):
         read_supplement(_FakeChat(bad), "synthetic supplement")
+
+
+@pytest.mark.parametrize("bad_number", [float("nan"), float("inf"), -float("inf")])
+def test_clause_rejects_nonfinite_threshold(bad_number):
+    with pytest.raises(SchemaError, match=r"\$\.threshold"):
+        read_clause(_FakeChat(_clause_reply(threshold=bad_number)), "synthetic clause")
+
+
+@pytest.mark.parametrize("bad_number", [float("nan"), float("inf"), -float("inf")])
+def test_clause_rejects_nonfinite_term_constant(bad_number):
+    with pytest.raises(SchemaError, match=r"\$\.numerator\[0\]\.const"):
+        read_clause(_FakeChat(_clause_reply(numerator=[{"const": bad_number}])), "synthetic clause")

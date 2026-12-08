@@ -23,6 +23,7 @@ contracts, not loan covenants; the principle transfers, its numbers do not.
 
 from __future__ import annotations
 
+from math import isfinite
 from typing import Any
 
 MAX_ERRORS = 5
@@ -40,7 +41,9 @@ def _type_ok(value: Any, want: str) -> bool:
     if want == "integer":
         return isinstance(value, int) and not isinstance(value, bool)
     if want == "number":
-        return isinstance(value, (int, float)) and not isinstance(value, bool)
+        return (isinstance(value, int) and not isinstance(value, bool)) or (
+            isinstance(value, float) and isfinite(value)
+        )
     if want == "string":
         return isinstance(value, str)
     if want == "array":
@@ -93,6 +96,8 @@ def _name(value: Any) -> str:
         return "null"
     if isinstance(value, bool):
         return "boolean"
+    if isinstance(value, float) and not isfinite(value):
+        return "non-finite number"
     if isinstance(value, (int, float)):
         return "number"
     if isinstance(value, str):
@@ -124,7 +129,7 @@ def require_valid_spec(spec: dict, what: str = "covenant spec") -> None:
         raise SchemaError(f"{what}: direction must be 'min' or 'max'")
     threshold = spec.get("threshold")
     if threshold is not None and not _type_ok(threshold, "number"):
-        raise SchemaError(f"{what}: threshold must be a number or null")
+        raise SchemaError(f"{what}: threshold must be a finite number or null")
     for field in ("numerator", "denominator"):
         terms = spec.get(field)
         if terms is None:
@@ -136,4 +141,4 @@ def require_valid_spec(spec: dict, what: str = "covenant spec") -> None:
                 raise SchemaError(f"{what}: {field}[{i}] is not a valid term")
     springing = spec.get("springing")
     if springing is not None and not _type_ok(springing.get("above"), "number"):
-        raise SchemaError(f"{what}: springing.above must be a number")
+        raise SchemaError(f"{what}: springing.above must be a finite number")
