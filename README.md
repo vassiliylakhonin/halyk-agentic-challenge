@@ -50,7 +50,7 @@ The synthetic capex amount exceeds the configured limit. This exercises the calc
 
 ### Process an authorised document pack
 
-For a real document pack, configure the provider key using [.env.example](.env.example), then run:
+For a real document pack, copy [.env.example](.env.example) to `.env` and fill in the key for the selected provider (OpenAI by default). Then run:
 
 ```bash
 .venv/bin/hac solve \
@@ -58,11 +58,13 @@ For a real document pack, configure the provider key using [.env.example](.env.e
   --ledger path/to/ledger.csv \
   --template path/to/submission_template.json \
   --out submission.json \
+  --team YOUR_TEAM \
+  --contact-email YOUR_EMAIL \
   --samples 3
 .venv/bin/hac check --submission submission.json --template path/to/submission_template.json
 ```
 
-`--provider` selects OpenAI or Anthropic. A solve run sends document content to the configured model provider; use only material you are authorised to process there. Competition documents and answer keys are not bundled.
+`--provider` selects OpenAI or Anthropic. CLI flags override `provider`, `model`, and `samples` in the run configuration; use `hac --config path/to/config.json solve ...` to provide a different file. Set your own team and contact email rather than relying on the competition configuration. A solve run sends document content to the configured model provider; use only material you are authorised to process there. Competition documents and answer keys are not bundled.
 
 When an answer key is available, `hac score --submission submission.json --key path/to/ground_truth.json --cells` applies the organiser's scoring formula.
 
