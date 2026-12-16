@@ -27,7 +27,9 @@ def cmd_solve(cfg: Config, args) -> int:
 
     report = solve(
         args.docs_dir, args.ledger, args.template, args.out,
-        provider=args.provider, model=args.llm_model, samples=args.samples,
+        provider=args.provider if args.provider is not None else cfg.provider,
+        model=args.llm_model if args.llm_model is not None else cfg.model,
+        samples=args.samples if args.samples is not None else cfg.samples,
         team=args.team or cfg.team,
         contact_email=args.contact_email or cfg.contact_email,
     )
@@ -151,9 +153,9 @@ def main(argv: list[str] | None = None) -> int:
     sv.add_argument("--ledger", required=True)
     sv.add_argument("--template", required=True)
     sv.add_argument("--out", default="submission.json")
-    sv.add_argument("--provider", default="openai", choices=["openai", "anthropic"])
+    sv.add_argument("--provider", choices=["openai", "anthropic"])
     sv.add_argument("--llm-model", default=None)
-    sv.add_argument("--samples", type=int, default=3,
+    sv.add_argument("--samples", type=int,
                     help="readings per clause; the agreed reading is used")
     sv.add_argument("--team", default=None)
     sv.add_argument("--contact-email", default=None)
